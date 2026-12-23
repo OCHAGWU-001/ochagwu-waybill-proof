@@ -1,0 +1,39 @@
+{
+ "repo": "ochagwu-waybill-proof",
+ "name": "OCHAGWU Waybill Proof",
+ "short": "Waybill Proof",
+ "pkg": "com.ochagwu.waybillproof",
+ "ident": "OCHAGWU.OCHAGWUWaybillProof",
+ "exe": "OchagwuWaybillProof",
+ "color": "#c2410c",
+ "color2": "#eab308",
+ "tag": "Motor-park waybill proof: parcel, driver, plate, park \u2014 departed, arrived, collected.",
+ "cat": "Utilities + tools / Travel",
+ "feats": [
+  "Parcel record: sender, receiver, driver, plate, park",
+  "Departed \u2192 Arrived \u2192 Collected status taps",
+  "Receiver collection code (OTP-style, on device)",
+  "Dispute evidence pack export",
+  "Hausa/Pidgin-friendly plain labels",
+  "Proof record only \u2014 not insurance, not a courier"
+ ],
+ "fields": [
+  [
+   "parcel",
+   "Parcel",
+   "e.g. 2 bags garri, Bauchi to Jos"
+  ],
+  [
+   "driver",
+   "Driver / plate / park",
+   "e.g. Driver Sani, plate ABC-123, Muda Lawal Park"
+  ],
+  [
+   "receiver",
+   "Receiver",
+   "Name + phone (kept on device)"
+  ]
+ ],
+ "core": "\nfunction collectionCode(seed){let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;return String(100000+(h%900000));}\nfunction nextStatus(s){return{booked:'departed',departed:'arrived',arrived:'collected',collected:'collected'}[s]||'booked';}\nfunction evidencePack(p){return ['WAYBILL PROOF','Parcel: '+p.parcel,'Driver: '+p.driver,'Receiver: '+p.receiver,'Status: '+p.status,'Code: '+p.code].join('\\n');}\n",
+ "tests": "assert.strictEqual(C.collectionCode('garri').length,6);assert.strictEqual(C.nextStatus('departed'),'arrived');assert.ok(C.evidencePack({parcel:'x',driver:'y',receiver:'z',status:'booked',code:'123456'}).includes('WAYBILL'));"
+}
