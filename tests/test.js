@@ -1,3 +1,21 @@
 const assert=require('assert');const C=require('../core.js');
-assert.strictEqual(C.collectionCode('garri').length,6);assert.strictEqual(C.nextStatus('departed'),'arrived');assert.ok(C.evidencePack({parcel:'x',driver:'y',receiver:'z',status:'booked',code:'123456'}).includes('WAYBILL'));
-console.log('ALL TESTS PASS');
+let n=0;const eq=(a,b)=>{assert.strictEqual(a,b);n++;};const ok=v=>{assert.ok(v);n++;};
+// Original behaviour
+eq(C.collectionCode('garri').length,6);
+eq(C.nextStatus('departed'),'arrived');
+ok(C.evidencePack({parcel:'x',driver:'y',receiver:'z',status:'booked',code:'123456'}).includes('WAYBILL'));
+// Edge cases added 2026-12-24
+eq(C.nextStatus('booked'),'departed');
+eq(C.nextStatus('arrived'),'collected');
+eq(C.nextStatus('collected'),'collected'); // terminal state stays
+eq(C.nextStatus('COLLECTED'),'collected'); // uppercase must not reset to booked
+eq(C.nextStatus(' Arrived '),'collected'); // whitespace/case tolerant
+eq(C.nextStatus('unknown'),'booked');
+eq(C.nextStatus(null),'booked');
+eq(C.collectionCode('garri'),C.collectionCode('garri')); // deterministic per parcel seed
+ok(/^\d{6}$/.test(C.collectionCode('')));
+const pack=C.evidencePack({parcel:'Garri 50kg',status:'arrived'});
+ok(!pack.includes('undefined')); // missing fields never print "undefined"
+ok(pack.includes('Driver: —')&&pack.includes('Parcel: Garri 50kg'));
+ok(!C.evidencePack(null).includes('undefined'));
+console.log('ALL TESTS PASS ('+n+' assertions)');

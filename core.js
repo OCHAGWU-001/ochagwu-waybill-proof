@@ -1,4 +1,14 @@
+// Waybill Proof core logic (shared by web/Android/Windows shells via index.html).
 function collectionCode(seed){let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;return String(100000+(h%900000));}
-function nextStatus(s){return{booked:'departed',departed:'arrived',arrived:'collected',collected:'collected'}[s]||'booked';}
-function evidencePack(p){return ['WAYBILL PROOF','Parcel: '+p.parcel,'Driver: '+p.driver,'Receiver: '+p.receiver,'Status: '+p.status,'Code: '+p.code].join('\n');}
+// Status flow: booked -> departed -> arrived -> collected (terminal).
+// Case/whitespace-insensitive so a stored "COLLECTED" never resets to "booked".
+function nextStatus(s){
+  const key=String(s==null?'':s).trim().toLowerCase();
+  return{booked:'departed',departed:'arrived',arrived:'collected',collected:'collected'}[key]||'booked';
+}
+function evidencePack(p){
+  p=p||{};
+  const field=v=>(v==null||String(v).trim()==='')?'—':String(v).trim();
+  return ['WAYBILL PROOF','Parcel: '+field(p.parcel),'Driver: '+field(p.driver),'Receiver: '+field(p.receiver),'Status: '+field(p.status),'Code: '+field(p.code)].join('\n');
+}
 if(typeof module!=='undefined')module.exports={collectionCode,evidencePack,nextStatus};
