@@ -18,4 +18,8 @@ const pack=C.evidencePack({parcel:'Garri 50kg',status:'arrived'});
 ok(!pack.includes('undefined')); // missing fields never print "undefined"
 ok(pack.includes('Driver: —')&&pack.includes('Parcel: Garri 50kg'));
 ok(!C.evidencePack(null).includes('undefined'));
+// Edge cases added 2026-12-25
+eq(C.collectionCode(' Garri '),C.collectionCode('garri')); // re-typing seed with capitals/spaces gives same code
+ok(C.evidencePack({parcel:'x',status:'COLLECTED'}).includes('Status: collected')); // status normalised in pack
+ok(C.evidencePack({parcel:'x',status:'lost'}).includes('Status: lost')); // unknown status still shown as recorded
 console.log('ALL TESTS PASS ('+n+' assertions)');
