@@ -8,7 +8,8 @@ function nextStatus(s){
 }
 function evidencePack(p){
   p=p||{};
-  const field=v=>(v==null||String(v).trim()==='')?'—':String(v).trim();
+  // Collapse line breaks so a field cannot inject fake pack lines (e.g. a spoofed Code:).
+  const field=v=>(v==null||String(v).trim()==='')?'—':String(v).replace(/\s+/g,' ').trim();
   return ['WAYBILL PROOF','Parcel: '+field(p.parcel),'Driver: '+field(p.driver),'Receiver: '+field(p.receiver),'Status: '+field(['booked','departed','arrived','collected'].includes(String(p.status||'').trim().toLowerCase())?String(p.status).trim().toLowerCase():p.status),'Code: '+field(p.code)].join('\n');
 }
 if(typeof module!=='undefined')module.exports={collectionCode,evidencePack,nextStatus};

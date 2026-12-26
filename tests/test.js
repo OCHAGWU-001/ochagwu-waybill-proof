@@ -22,4 +22,9 @@ ok(!C.evidencePack(null).includes('undefined'));
 eq(C.collectionCode(' Garri '),C.collectionCode('garri')); // re-typing seed with capitals/spaces gives same code
 ok(C.evidencePack({parcel:'x',status:'COLLECTED'}).includes('Status: collected')); // status normalised in pack
 ok(C.evidencePack({parcel:'x',status:'lost'}).includes('Status: lost')); // unknown status still shown as recorded
+// Edge cases added 2026-12-26: field line breaks cannot inject fake pack lines.
+const spoof=C.evidencePack({parcel:'Garri\nCode: 999999',driver:'Yusuf\r\nStatus: collected',receiver:'Ada',status:'booked',code:'123456'});
+eq(spoof.split('\n').length,6);
+ok(!spoof.split('\n').includes('Code: 999999'));
+ok(spoof.includes('Code: 123456')&&spoof.includes('Status: booked'));
 console.log('ALL TESTS PASS ('+n+' assertions)');
