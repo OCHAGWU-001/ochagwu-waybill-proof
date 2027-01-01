@@ -27,4 +27,10 @@ const spoof=C.evidencePack({parcel:'Garri\nCode: 999999',driver:'Yusuf\r\nStatus
 eq(spoof.split('\n').length,6);
 ok(!spoof.split('\n').includes('Code: 999999'));
 ok(spoof.includes('Code: 123456')&&spoof.includes('Status: booked'));
+// Edge cases added 2027-01-01: input lengths capped, code format unchanged.
+eq(C.collectionCode('a'.repeat(5000)),C.collectionCode('a'.repeat(512)));
+ok(/^\d{6}$/.test(C.collectionCode('x'.repeat(5000))));
+const longPack=C.evidencePack({parcel:'y'.repeat(500),driver:'Yusuf',receiver:'Ada',status:'booked',code:'123456'});
+eq(longPack.split('\n').length,6);
+ok(longPack.split('\n')[1].length<=168&&longPack.includes('Code: 123456'));
 console.log('ALL TESTS PASS ('+n+' assertions)');
