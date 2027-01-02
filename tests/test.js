@@ -33,4 +33,9 @@ ok(/^\d{6}$/.test(C.collectionCode('x'.repeat(5000))));
 const longPack=C.evidencePack({parcel:'y'.repeat(500),driver:'Yusuf',receiver:'Ada',status:'booked',code:'123456'});
 eq(longPack.split('\n').length,6);
 ok(longPack.split('\n')[1].length<=168&&longPack.includes('Code: 123456'));
+// Edge cases added 2027-01-02: prototype-shaped statuses fall back to booked.
+eq(C.nextStatus('constructor'),'booked');
+eq(C.nextStatus('__proto__'),'booked');
+eq(C.nextStatus('toString'),'booked');
+eq(typeof C.nextStatus('hasOwnProperty'),'string');
 console.log('ALL TESTS PASS ('+n+' assertions)');

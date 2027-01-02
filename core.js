@@ -6,7 +6,7 @@ function collectionCode(seed){let h=0;for(const c of String(seed==null?'':seed).
 // Case/whitespace-insensitive so a stored "COLLECTED" never resets to "booked".
 function nextStatus(s){
   const key=String(s==null?'':s).trim().toLowerCase();
-  return{booked:'departed',departed:'arrived',arrived:'collected',collected:'collected'}[key]||'booked';
+  const flow=Object.assign(Object.create(null),{booked:'departed',departed:'arrived',arrived:'collected',collected:'collected'});return flow[key]||'booked'; // null-prototype: 'constructor'/'__proto__' are unknown statuses, not inherited Object members
 }
 function evidencePack(p){
   p=p||{};
